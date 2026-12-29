@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Meu Desafio 51K</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:22px}
+header{padding:25px 0}
+h1{font-size:27px;margin-bottom:8px}
+p{color:#aab5c5}
+.card{background:#1c293b;border-radius:16px;padding:20px;margin:18px 0}
+.label{color:#aab5c5;font-size:14px}
+.valor{font-size:34px;font-weight:bold;margin:12px 0}
+.progress{height:12px;background:#344256;border-radius:20px;overflow:hidden}
+#barra{height:100%;width:0;background:#28d17c}
+button{background:#28d17c;color:#102018;border:0;border-radius:10px;padding:14px;font-weight:bold;width:100%;font-size:16px;margin-top:12px}
+input{width:100%;padding:15px;border-radius:9px;border:1px solid #46536a;background:#101827;color:white;font-size:17px;margin-top:12px}
+.item{padding:13px 0;border-bottom:1px solid #344256}
+</style>
+</head>
+<body>
+<header>
+<p>SEU PROJETO FINANCEIRO</p>
+<h1>MEU DESAFIO 51K 🎯</h1>
+<p>Um passo de cada vez. Rumo aos R$ 51.000!</p>
+</header>
+
+<div class="card">
+<div class="label">MEU PATRIMÔNIO ACUMULADO</div>
+<div class="valor" id="saldo">R$ 0,00</div>
+<div class="progress"><div id="barra"></div></div>
+<p id="percentual">0% da meta alcançada</p>
+<div class="label">Meta: R$ 51.000,00</div>
+</div>
+
+<div class="card">
+<h3>Registrar novo aporte</h3>
+<input id="aporte" type="number" min="0.01" step="0.01" placeholder="Valor do depósito (R$)">
+<button onclick="adicionar()">+ REGISTRAR APORTE</button>
+</div>
+
+<div class="card">
+<h3>Histórico de aportes</h3>
+<div id="historico">Nenhum aporte registrado.</div>
+</div>
+
+<script>
+const META=51000;
+let aportes=JSON.parse(localStorage.getItem("aportes51k")||"[]");
+
+function atualizar(){
+let total=aportes.reduce((s,a)=>s+a.valor,0);
+let pct=Math.min(total/META*100,100);
+document.getElementById("saldo").textContent=total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+document.getElementById("barra").style.width=pct+"%";
+document.getElementById("percentual").textContent=pct.toFixed(2).replace(".",",")+"% da meta alcançada";
+let h=document.getElementById("historico");
+h.innerHTML=aportes.length?aportes.slice().reverse().map(a=>`<div class="item">${a.data}<br><strong>+ ${a.valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></div>`).join(""):"Nenhum aporte registrado.";
+}
+
+function adicionar(){
+let campo=document.getElementById("aporte");
+let valor=Number(campo.value);
+if(!Number.isFinite(valor)||valor<=0){alert("Digite um valor válido.");return;}
+aportes.push({valor,data:new Date().toLocaleDateString("pt-BR")});
+localStorage.setItem("aportes51k",JSON.stringify(aportes));
+campo.value="";
+atualizar();
+alert("Aporte registrado com sucesso!");
+}
+atualizar();
+</script>
+</body>
+</html>
