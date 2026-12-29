@@ -3,75 +3,227 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>Meu Desafio 51K</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:22px}
-header{padding:25px 0}
-h1{font-size:27px;margin-bottom:8px}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:20px;max-width:650px;margin:auto}
+header{padding:18px 0}
+h1{font-size:27px;margin:5px 0}
+h2{font-size:18px}
 p{color:#aab5c5}
-.card{background:#1c293b;border-radius:16px;padding:20px;margin:18px 0}
-.label{color:#aab5c5;font-size:14px}
-.valor{font-size:34px;font-weight:bold;margin:12px 0}
-.progress{height:12px;background:#344256;border-radius:20px;overflow:hidden}
-#barra{height:100%;width:0;background:#28d17c}
-button{background:#28d17c;color:#102018;border:0;border-radius:10px;padding:14px;font-weight:bold;width:100%;font-size:16px;margin-top:12px}
-input{width:100%;padding:15px;border-radius:9px;border:1px solid #46536a;background:#101827;color:white;font-size:17px;margin-top:12px}
-.item{padding:13px 0;border-bottom:1px solid #344256}
+.card{background:#1c293b;border:1px solid #293a50;border-radius:17px;padding:19px;margin:15px 0}
+.small{font-size:12px;color:#9eafc4}
+.big{font-size:32px;font-weight:bold;margin:12px 0}
+.green{color:#31d58a}
+.progress{height:12px;background:#35465a;border-radius:20px;overflow:hidden;margin:15px 0}
+#bar{height:100%;width:0;background:#31d58a;transition:.3s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#25364a;border-radius:12px;padding:14px}
+.stat strong{display:block;margin-top:9px;font-size:18px}
+input{width:100%;padding:13px;background:#101827;color:white;border:1px solid #40516a;border-radius:9px;margin:8px 0;font-size:16px}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px;font-weight:bold}
+.primary{background:#31d58a;color:#102018;width:100%;margin-top:8px}
+.tabs{display:flex;gap:7px;margin:12px 0}
+.tabs button{flex:1;background:#293a50;color:#dce6f2}
+.tabs button.active{background:#31d58a;color:#102018}
+.entry{padding:13px 0;border-bottom:1px solid #35465a}
+.actions{display:flex;gap:8px;margin-top:9px}
+.actions button{font-size:12px;background:#35465a;color:white}
+.actions .del{background:#633b45}
+#chart{width:100%;height:160px;overflow:visible}
+footer{text-align:center;color:#71839a;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
 <header>
-<p>SEU PROJETO FINANCEIRO</p>
-<h1>MEU DESAFIO 51K 🎯</h1>
-<p>Um passo de cada vez. Rumo aos R$ 51.000!</p>
+<p class="small">SEU PROJETO FINANCEIRO</p>
+<h1>MEU DESAFIO <span class="green">51K 🎯</span></h1>
+<p>Um dia de cada vez. Rumo aos R$ 51 mil!</p>
 </header>
 
-<div class="card">
-<div class="label">MEU PATRIMÔNIO ACUMULADO</div>
-<div class="valor" id="saldo">R$ 0,00</div>
-<div class="progress"><div id="barra"></div></div>
-<p id="percentual">0% da meta alcançada</p>
-<div class="label">Meta: R$ 51.000,00</div>
+<section class="card">
+<div class="small">PATRIMÔNIO ACUMULADO</div>
+<div class="big" id="total">R$ 0,00</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="small" id="percent">0% da meta alcançada</div>
+<p class="small">META: R$ 51.000,00</p>
+<div class="grid">
+<div class="stat">
+<div class="small">JÁ CONQUISTADO</div>
+<strong class="green" id="conquistado">R$ 0,00</strong>
 </div>
+<div class="stat">
+<div class="small">AINDA FALTA</div>
+<strong id="falta">R$ 51.000,00</strong>
+</div>
+</div>
+</section>
 
-<div class="card">
-<h3>Registrar novo aporte</h3>
-<input id="aporte" type="number" min="0.01" step="0.01" placeholder="Valor do depósito (R$)">
-<button onclick="adicionar()">+ REGISTRAR APORTE</button>
-</div>
+<section class="card">
+<h2>Registrar aporte +</h2>
+<div class="small">Valor depositado (R$)</div>
+<input id="valor" type="number" min="0.01" step="0.01" placeholder="Ex.: 100">
+<div class="small">Data do aporte</div>
+<input id="data" type="date">
+<button class="primary" id="salvar" onclick="salvar()">REGISTRAR APORTE</button>
+<button id="cancelar" style="display:none;margin-top:8px;background:#35465a;color:white;width:100%" onclick="cancelarEdicao()">Cancelar edição</button>
+</section>
 
-<div class="card">
-<h3>Histórico de aportes</h3>
-<div id="historico">Nenhum aporte registrado.</div>
+<section class="card">
+<h2>Minha evolução</h2>
+<div class="tabs">
+<button class="active" onclick="mudarPeriodo('dia',this)">Dia</button>
+<button onclick="mudarPeriodo('semana',this)">Semana</button>
+<button onclick="mudarPeriodo('mes',this)">Mês</button>
 </div>
+<div class="small" id="resumo">Resumo diário</div>
+<h2 class="green" id="periodoTotal">R$ 0,00</h2>
+<svg id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+<div class="small">Valores aportados em cada período.</div>
+</section>
+
+<section class="card">
+<h2>Histórico de aportes</h2>
+<div id="historico"></div>
+</section>
+
+<footer>MEU DESAFIO 51K • SUA DISCIPLINA, SEU RESULTADO</footer>
 
 <script>
 const META=51000;
-let aportes=JSON.parse(localStorage.getItem("aportes51k")||"[]");
+const CHAVE="aportes51k";
+let aportes=JSON.parse(localStorage.getItem(CHAVE)||"[]");
+let periodo="dia";
+let editando=null;
 
-function atualizar(){
-let total=aportes.reduce((s,a)=>s+a.valor,0);
-let pct=Math.min(total/META*100,100);
-document.getElementById("saldo").textContent=total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-document.getElementById("barra").style.width=pct+"%";
-document.getElementById("percentual").textContent=pct.toFixed(2).replace(".",",")+"% da meta alcançada";
-let h=document.getElementById("historico");
-h.innerHTML=aportes.length?aportes.slice().reverse().map(a=>`<div class="item">${a.data}<br><strong>+ ${a.valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></div>`).join(""):"Nenhum aporte registrado.";
+function moeda(n){
+return Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 }
-
-function adicionar(){
-let campo=document.getElementById("aporte");
-let valor=Number(campo.value);
-if(!Number.isFinite(valor)||valor<=0){alert("Digite um valor válido.");return;}
-aportes.push({valor,data:new Date().toLocaleDateString("pt-BR")});
-localStorage.setItem("aportes51k",JSON.stringify(aportes));
-campo.value="";
+function hoje(){
+return new Date().toLocaleDateString("en-CA");
+}
+function normalizarData(d){
+if(!d)return hoje();
+if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;
+let p=d.split("/");
+if(p.length===3)return `${p[2]}-${p[1].padStart(2,"0")}-${p[0].padStart(2,"0")}`;
+return hoje();
+}
+function persistir(){
+localStorage.setItem(CHAVE,JSON.stringify(aportes));
 atualizar();
-alert("Aporte registrado com sucesso!");
 }
+function salvar(){
+let v=Number(document.getElementById("valor").value);
+let d=document.getElementById("data").value;
+if(!Number.isFinite(v)||v<=0){alert("Digite um valor válido.");return}
+if(!d){alert("Escolha a data.");return}
+if(editando!==null){
+aportes[editando]={valor:v,data:d};
+editando=null;
+}else{
+aportes.push({valor:v,data:d});
+}
+document.getElementById("valor").value="";
+document.getElementById("data").value=hoje();
+document.getElementById("salvar").textContent="REGISTRAR APORTE";
+document.getElementById("cancelar").style.display="none";
+persistir();
+}
+function editar(i){
+editando=i;
+document.getElementById("valor").value=aportes[i].valor;
+document.getElementById("data").value=normalizarData(aportes[i].data);
+document.getElementById("salvar").textContent="SALVAR ALTERAÇÃO";
+document.getElementById("cancelar").style.display="block";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+function cancelarEdicao(){
+editando=null;
+document.getElementById("valor").value="";
+document.getElementById("data").value=hoje();
+document.getElementById("salvar").textContent="REGISTRAR APORTE";
+document.getElementById("cancelar").style.display="none";
+}
+function excluir(i){
+if(!confirm("Deseja excluir este aporte?"))return;
+aportes.splice(i,1);
+cancelarEdicao();
+persistir();
+}
+function inicioSemana(d){
+let x=new Date(d+"T12:00:00");
+let dia=(x.getDay()+6)%7;
+x.setDate(x.getDate()-dia);
+return x.toLocaleDateString("en-CA");
+}
+function chavePeriodo(d){
+if(periodo==="dia")return d;
+if(periodo==="mes")return d.slice(0,7);
+return inicioSemana(d);
+}
+function atualizar(){
+let total=aportes.reduce((s,a)=>s+Number(a.valor),0);
+let pct=total/META*100;
+document.getElementById("total").textContent=moeda(total);
+document.getElementById("conquistado").textContent=moeda(total);
+document.getElementById("falta").textContent=moeda(Math.max(0,META-total));
+document.getElementById("bar").style.width=Math.min(100,pct)+"%";
+document.getElementById("percent").textContent=pct.toFixed(2).replace(".",",")+"% da meta alcançada";
+let lista=document.getElementById("historico");
+if(!aportes.length){
+lista.innerHTML='<p>Nenhum aporte registrado ainda.</p>';
+}else{
+lista.innerHTML=aportes.map((a,i)=>({...a,i})).sort((a,b)=>normalizarData(b.data).localeCompare(normalizarData(a.data))).map(a=>
+`<div class="entry">
+<div class="small">${normalizarData(a.data).split("-").reverse().join("/")}</div>
+<strong class="green">${moeda(a.valor)}</strong>
+<div class="actions">
+<button onclick="editar(${a.i})">EDITAR</button>
+<button class="del" onclick="excluir(${a.i})">EXCLUIR</button>
+</div></div>`).join("");
+}
+desenharGrafico();
+}
+function mudarPeriodo(p,botao){
+periodo=p;
+document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+botao.classList.add("active");
+desenharGrafico();
+}
+function desenharGrafico(){
+let grupos={};
+aportes.forEach(a=>{
+let d=normalizarData(a.data);
+let k=chavePeriodo(d);
+grupos[k]=(grupos[k]||0)+Number(a.valor);
+});
+let chaves=Object.keys(grupos).sort().slice(-8);
+let soma=chaves.reduce((s,k)=>s+grupos[k],0);
+document.getElementById("periodoTotal").textContent=moeda(soma);
+document.getElementById("resumo").textContent=
+periodo==="dia"?"Resumo dos últimos dias":
+periodo==="semana"?"Resumo das últimas semanas":"Resumo dos últimos meses";
+let svg=document.getElementById("chart");
+if(!chaves.length){
+svg.innerHTML='<text x="160" y="78" fill="#9eafc4" text-anchor="middle" font-size="12">Seus aportes aparecerão aqui</text>';
+return;
+}
+let max=Math.max(...chaves.map(k=>grupos[k]),1);
+let pontos=chaves.map((k,i)=>{
+let x=15+(i*290/Math.max(chaves.length-1,1));
+let y=125-(grupos[k]/max*100);
+return `${x},${y}`;
+});
+svg.innerHTML=`
+<polyline points="${pontos.join(" ")}" fill="none" stroke="#31d58a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+${pontos.map(p=>{let [x,y]=p.split(",");return `<circle cx="${x}" cy="${y}" r="4" fill="#31d58a"/>`}).join("")}
+<text x="15" y="145" fill="#9eafc4" font-size="10">${chaves[0].split("-").reverse().join("/")}</text>
+<text x="305" y="145" fill="#9eafc4" font-size="10" text-anchor="end">${chaves[chaves.length-1].split("-").reverse().join("/")}</text>`;
+}
+document.getElementById("data").value=hoje();
 atualizar();
 </script>
 </body>
